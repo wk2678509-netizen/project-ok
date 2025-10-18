@@ -1,0 +1,495 @@
+<!--
+Premium Single-File Profile Website
+Save this file as `index.html` and open it in your browser.
+Replace placeholder images, text and links with your own content.
+Features:
+- Responsive layout (mobile-first)
+- Dark / Light theme toggle (saved to localStorage)
+- Sticky header with smooth scrolling
+- Hero section with CTA and social icons
+- About, Skills (animated progress bars), Services, Portfolio (modal), Testimonials carousel
+- Contact form with front-end validation (no backend) and mailto fallback
+- Downloadable resume link (replace with your file link)
+- Accessibility: semantic HTML, ARIA attributes, keyboard support
+- Minimal external deps: Google Fonts only. No build step required.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Premium personal profile website — clean, responsive, and production-ready. Customize to showcase your portfolio, skills and contact info.">
+  <title>Your Name — Professional Profile</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <!-- Favicons (replace or remove) -->
+  <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+
+  <style>
+    :root{
+      --bg: #0f1724;
+      --card: #0b1220;
+      --muted: #9aa4b2;
+      --accent: linear-gradient(135deg,#7c3aed,#06b6d4);
+      --glass: rgba(255,255,255,0.04);
+      --radius: 16px;
+      --maxw: 1100px;
+      --text: #e6eef8;
+      --success: #10b981;
+      --danger: #ef4444;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      color-scheme: dark;
+    }
+
+    /* Light theme variables (applied when .light-theme on <html>) */
+    html.light-theme{ --bg: #f6f9fc; --card: #ffffff; --muted: #5b6b78; --text: #0b1220; color-scheme: light; }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      min-height:100%;
+      background: radial-gradient(800px 400px at 10% 10%, rgba(99,102,241,0.08), transparent), var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.5;
+      padding:24px 16px;
+      display:flex;
+      justify-content:center;
+      font-size:16px;
+    }
+
+    .site{
+      width:100%;
+      max-width:var(--maxw);
+    }
+
+    /* Header */
+    header{
+      position:sticky; top:12px; z-index:50;
+      backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      border-radius:12px;
+      padding:10px 14px;
+      display:flex; align-items:center; gap:12px; justify-content:space-between;
+      box-shadow: 0 6px 18px rgba(2,6,23,0.4);
+    }
+
+    .brand{display:flex; gap:12px; align-items:center}
+    .logo{
+      width:44px; height:44px; border-radius:10px; padding:8px; display:grid; place-items:center;
+      background:var(--card);
+      box-shadow: 0 4px 18px rgba(2,6,23,0.5);
+    }
+    .brand h1{font-size:1rem;margin:0;font-weight:700}
+    .nav{display:flex; gap:14px; align-items:center}
+    .nav a{color:var(--muted); text-decoration:none; font-weight:600; font-size:0.93rem}
+    .nav a:hover{color:var(--text)}
+
+    .actions{display:flex; gap:8px; align-items:center}
+    .btn{border:0; padding:8px 12px; border-radius:10px; background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); color:var(--text); cursor:pointer}
+    .btn.ghost{background:transparent; border:1px solid rgba(255,255,255,0.04)}
+
+    /* Mobile nav toggle */
+    .hamburger{display:none; background:transparent; border:0}
+
+    /* Hero */
+    .hero{
+      margin-top:18px; display:grid; gap:22px; grid-template-columns: 1fr 380px; align-items:center;
+    }
+    .hero-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent); padding:28px; border-radius:var(--radius); box-shadow: 0 20px 40px rgba(2,6,23,0.45)}
+    .intro h2{margin:0 0 8px 0; font-size:2rem}
+    .intro p{margin:0 0 18px 0; color:var(--muted)}
+    .cta{display:flex; gap:12px}
+
+    /* Profile side */
+    .profile{
+      padding:22px; border-radius:14px; background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      display:flex; flex-direction:column; gap:14px; align-items:center; text-align:center;
+    }
+    .avatar{width:140px; height:140px; border-radius:20px; overflow:hidden; display:inline-grid; place-items:center; background:linear-gradient(135deg,#111827,#0b1220);}
+    .avatar img{width:100%; height:100%; object-fit:cover}
+    .socials{display:flex; gap:10px}
+    .pill{padding:6px 10px; border-radius:999px; background:var(--glass); color:var(--muted); font-weight:600}
+
+    /* Sections */
+    section{margin-top:18px}
+    .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+
+    .card{background:var(--card); padding:18px; border-radius:12px}
+    h3{margin-top:0}
+
+    /* Skills */
+    .skill{margin-bottom:12px}
+    .skill .label{display:flex; justify-content:space-between; font-weight:600; color:var(--muted)}
+    .bar{height:10px; background:rgba(255,255,255,0.04); border-radius:999px; overflow:hidden;margin-top:6px}
+    .bar > i{display:block; height:100%; width:0%; background:linear-gradient(90deg,#06b6d4,#7c3aed); border-radius:999px; transition:width 900ms cubic-bezier(.2,.9,.3,1)}
+
+    /* Portfolio */
+    .portfolio-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+    .project{position:relative; border-radius:10px; overflow:hidden; min-height:120px; display:grid; align-items:end; padding:12px; color:white}
+    .project .meta{background:linear-gradient(180deg, transparent, rgba(0,0,0,0.45)); padding:8px; width:100%}
+
+    /* Testimonials carousel */
+    .carousel{display:flex; gap:12px; overflow:hidden}
+    .testimonial{min-width:280px; padding:18px; border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent)}
+
+    /* Footer */
+    footer{margin-top:28px; text-align:center; color:var(--muted); font-size:0.95rem}
+
+    /* Responsive */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr;}
+      .portfolio-grid{grid-template-columns:repeat(2,1fr)}
+      .grid-2{grid-template-columns:1fr}
+      .hamburger{display:inline-block}
+      .nav{display:none}
+      header{padding-right:10px}
+    }
+    @media (max-width:520px){
+      body{padding:16px}
+      .portfolio-grid{grid-template-columns:1fr}
+      .avatar{width:112px;height:112px}
+      .intro h2{font-size:1.5rem}
+    }
+
+    /* Small utilities */
+    .muted{color:var(--muted)}
+    .center{display:grid; place-items:center}
+
+    /* Animations */
+    @keyframes floaty{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+    .float{animation:floaty 6s ease-in-out infinite}
+
+    /* Modal */
+    .modal-backdrop{position:fixed; inset:0; display:none; place-items:center; background:rgba(2,6,23,0.6); z-index:80}
+    .modal{background:var(--card); padding:18px; border-radius:12px; max-width:820px; width:95%}
+    .modal.show{display:grid}
+  </style>
+</head>
+<body>
+  <div class="site" id="top">
+
+    <header role="banner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <!-- Simple monogram -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="url(#g)"/>
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#7c3aed" offset="0" />
+                <stop stop-color="#06b6d4" offset="1" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1>Mohimen Khan</h1>
+          <div class="muted">Product Designer • Frontend Developer</div>
+        </div>
+      </div>
+
+      <nav class="nav" role="navigation" aria-label="Main">
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#portfolio">Portfolio</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="actions">
+        <button class="btn ghost" id="downloadResume" title="Download resume">Resume</button>
+        <button class="btn" id="themeToggle" aria-pressed="false" title="Toggle theme">Theme</button>
+        <button class="hamburger" id="mobileNavToggle" aria-label="Toggle navigation">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <main>
+      <section class="hero">
+        <div class="hero-card intro">
+          <p class="muted">Hello, I’m Abdul Mohimen</p>
+          <h2>Mohimen Khan — Crafting delightful digital experiences</h2>
+          <p class="muted">I design and build modern web apps and interfaces. I focus on clarity, accessibility, and delightful interactions. Available for freelance & full-time roles.</p>
+          <div class="cta">
+            <a class="btn" href="#contact">Hire me</a>
+            <a class="btn ghost" href="#portfolio">See work</a>
+          </div>
+
+          <div style="margin-top:18px; display:flex; gap:12px; align-items:center">
+            <div class="pill">Open to work</div>
+            <div class="muted">Based in Your City • UTC+05:00</div>
+          </div>
+
+          <div style="margin-top:18px; display:flex; gap:12px; align-items:center">
+            <!-- Social icons (replace links) -->
+            <a class="muted" href="#" aria-label="Twitter">Twitter</a>
+            <a class="muted" href="#" aria-label="LinkedIn">LinkedIn</a>
+            <a class="muted" href="#" aria-label="GitHub">GitHub</a>
+          </div>
+        </div>
+
+        <aside class="profile">
+          <div class="avatar float">
+            <!-- Replace with your image -->
+            <img src="fvc.png" alt="Your Name">
+          </div>
+          <div>
+            <div style="font-weight:700">Mohimen Khan</div>
+            <div class="muted">Senior Frontend Engineer</div>
+          </div>
+
+          <div class="pill">Available for projects</div>
+
+          <div style="display:flex; gap:8px; width:100%; justify-content:center">
+            <a class="btn" href="mailto:you@example.com">Email</a>
+            <a class="btn ghost" href="#contact">Contact</a>
+          </div>
+
+          <div style="width:100%; text-align:left; margin-top:6px; color:var(--muted); font-size:0.92rem">
+            <div><strong>Location:</strong> Your City, Country</div>
+            <div><strong>Experience:</strong> 6+ years</div>
+            <div style="margin-top:8px"><a href="#portfolio" class="muted">View portfolio →</a></div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- About & Skills -->
+      <section id="about" class="grid-2">
+        <div class="card">
+          <h3>About me</h3>
+          <p class="muted">I’m a product-minded engineer who loves solving hard UX problems. I work across design and implementation to ship pixel-perfect, accessible interfaces. I collaborate with product teams to turn ideas into delightful, performant experiences.</p>
+
+          <ul style="margin-top:12px; color:var(--muted);">
+            <li>Design systems & component libraries</li>
+            <li>React, Vue, TypeScript, ESNext</li>
+            <li>Performance & accessibility audits</li>
+          </ul>
+        </div>
+
+        <div class="card" id="skills">
+          <h3>Skills</h3>
+          <div class="skill">
+            <div class="label"><span>Frontend (React/HTML/CSS)</span><span>95%</span></div>
+            <div class="bar"><i data-percent="95"></i></div>
+          </div>
+          <div class="skill">
+            <div class="label"><span>Design (Figma)</span><span>88%</span></div>
+            <div class="bar"><i data-percent="88"></i></div>
+          </div>
+          <div class="skill">
+            <div class="label"><span>UX & Research</span><span>82%</span></div>
+            <div class="bar"><i data-percent="82"></i></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Portfolio -->
+      <section id="portfolio">
+        <h3>Portfolio</h3>
+        <div class="portfolio-grid" aria-live="polite">
+          <article class="project" tabindex="0" data-title="Project A" data-desc="A modern dashboard built with React and D3" data-image="https://images.unsplash.com/photo-1557800636-894a64c1696f?q=80&w=800&auto=format&fit=crop&s=placeholder" style="background-image:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.35)), url('https://images.unsplash.com/photo-1557800636-894a64c1696f?q=80&w=800&auto=format&fit=crop&s=placeholder'); background-size:cover">
+            <div class="meta"><strong>Project A</strong><div class="muted">Analytics dashboard</div></div>
+          </article>
+          <article class="project" tabindex="0" data-title="Project B" data-desc="E-commerce storefront with performance optimizations" data-image="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=800&auto=format&fit=crop&s=placeholder" style="background-image:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.35)), url('https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=800&auto=format&fit=crop&s=placeholder'); background-size:cover">
+            <div class="meta"><strong>Project B</strong><div class="muted">E-commerce</div></div>
+          </article>
+          <article class="project" tabindex="0" data-title="Project C" data-desc="Design system and component library" data-image="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop&s=placeholder" style="background-image:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.35)), url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop&s=placeholder'); background-size:cover">
+            <div class="meta"><strong>Project C</strong><div class="muted">Design system</div></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Testimonials & Services -->
+      <section class="grid-2">
+        <div class="card">
+          <h3>Testimonials</h3>
+          <div class="carousel" id="testimonials">
+            <div class="testimonial">
+              <strong>Haseeb</strong>
+              <div class="muted">"Delivered an outstanding product with careful attention to detail."</div>
+            </div>
+            <div class="testimonial">
+              <strong>Mavia Rajpoot</strong>
+              <div class="muted">"Fast, communicative, and produced high-quality work."</div>
+            </div>
+            <div class="testimonial">
+              <strong>Asad Rahim</strong>
+              <div class="muted">"Helped us rethink our onboarding and improved conversion."</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Services</h3>
+          <ul style="color:var(--muted)">
+            <li>Product design & prototyping</li>
+            <li>Frontend development & optimisation</li>
+            <li>Design systems & accessibility audits</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Contact -->
+      <section id="contact" class="card">
+        <h3>Contact</h3>
+        <p class="muted">Interested in working together? Fill out the form or email me at <a href="mailto:you@example.com">you@example.com</a>.</p>
+
+        <form id="contactForm" style="display:grid; gap:8px; margin-top:12px; grid-template-columns:1fr 1fr">
+          <input name="first" placeholder="First name" required style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04); background:transparent; color:inherit" />
+          <input name="last" placeholder="Last name" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04); background:transparent; color:inherit" />
+          <input name="email" type="email" placeholder="Email" required style="grid-column:1 / -1; padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04); background:transparent; color:inherit" />
+          <textarea name="message" placeholder="Your message" required style="grid-column:1 / -1; padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04); background:transparent; color:inherit; min-height:120px"></textarea>
+          <div style="grid-column:1 / -1; display:flex; gap:8px; justify-content:flex-end">
+            <button class="btn" type="submit">Send message</button>
+            <button class="btn ghost" type="reset">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <footer>
+        <div>&copy; <span id="year"></span> Mohimen Khan — Built with care.</div>
+      </footer>
+
+    </main>
+
+    <!-- Modal for portfolio -->
+    <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="modal" role="document">
+        <button id="closeModal" class="btn ghost" style="float:right">Close</button>
+        <div id="modalContent"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Small helper
+    const $ = (s, ctx=document) => ctx.querySelector(s);
+    const $$ = (s, ctx=document) => Array.from(ctx.querySelectorAll(s));
+
+    // Theme toggle with persistence
+    const themeBtn = $('#themeToggle');
+    const savedTheme = localStorage.getItem('theme');
+    if(savedTheme === 'light') document.documentElement.classList.add('light-theme');
+    themeBtn.addEventListener('click', ()=>{
+      const isLight = document.documentElement.classList.toggle('light-theme');
+      themeBtn.setAttribute('aria-pressed', isLight);
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    });
+
+    // Resume download button — replace URL with your resume link
+    $('#downloadResume').addEventListener('click', ()=>{
+      const url = 'resume.pdf'; // <-- replace with your resume path
+      window.open(url, '_blank');
+    });
+
+    // Mobile nav toggle
+    const mobileToggle = $('#mobileNavToggle');
+    mobileToggle.addEventListener('click', ()=>{
+      const nav = document.querySelector('.nav');
+      if(nav.style.display === 'flex') nav.style.display = 'none'; else nav.style.display = 'flex';
+    });
+
+    // Smooth scroll for internal links
+    $$('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        const href = a.getAttribute('href');
+        if(href.startsWith('#')){
+          e.preventDefault();
+          const el = document.querySelector(href);
+          if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+        }
+      });
+    });
+
+    // Animate skill bars when in view
+    const skillBars = $$('i[data-percent]');
+    const io = new IntersectionObserver(entries =>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          const el = e.target; el.style.width = el.dataset.percent + '%';
+          io.unobserve(el);
+        }
+      });
+    },{threshold:0.4});
+    skillBars.forEach(b => io.observe(b));
+
+    // Portfolio modal
+    const modal = $('#modalBackdrop');
+    const modalContent = $('#modalContent');
+    const closeModal = $('#closeModal');
+    $$('.project').forEach(p =>{
+      const open = ()=>{
+        const title = p.dataset.title;
+        const desc = p.dataset.desc;
+        const img = p.dataset.image;
+        modalContent.innerHTML = `
+          <h2>${title}</h2>
+          <p class="muted">${desc}</p>
+          <img src="${img}" alt="${title}" style="width:100%; border-radius:10px; margin-top:12px" />
+          <p class="muted" style="margin-top:12px">Replace this area with more details: problem, approach, result, link.</p>
+        `;
+        modal.style.display = 'grid';
+        modal.setAttribute('aria-hidden','false');
+        closeModal.focus();
+      };
+      p.addEventListener('click', open);
+      p.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+    closeModal.addEventListener('click', ()=>{ modal.style.display='none'; modal.setAttribute('aria-hidden','true'); });
+    modal.addEventListener('click', (e)=>{ if(e.target === modal) { modal.style.display='none'; modal.setAttribute('aria-hidden','true'); } });
+
+    // Simple testimonial carousel (auto-scroll)
+    const carousel = $('#testimonials');
+    let carIndex = 0;
+    function scrollCarousel(){
+      const width = carousel.querySelector('.testimonial').offsetWidth + 12;
+      carIndex = (carIndex + 1) % carousel.children.length;
+      carousel.scrollTo({left: carIndex * width, behavior:'smooth'});
+    }
+    let carTimer = setInterval(scrollCarousel, 4000);
+    carousel.addEventListener('mouseenter', ()=>clearInterval(carTimer));
+    carousel.addEventListener('mouseleave', ()=> carTimer = setInterval(scrollCarousel, 4000));
+
+    // Contact form validation & submit handling (no backend)
+    $('#contactForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const data = Object.fromEntries(f.entries());
+      // Basic validation
+      if(!data.email || !data.message || !data.first) {
+        alert('Please fill out name, email and message.');
+        return;
+      }
+      // Here you'd send to your backend. For demo we open mailto as fallback.
+      const subject = encodeURIComponent('Website message from ' + data.first + (data.last ? (' ' + data.last) : ''));
+      const body = encodeURIComponent(data.message + '\n\nContact: ' + data.email);
+      window.location.href = `mailto:you@example.com?subject=${subject}&body=${body}`;
+      e.target.reset();
+      alert('Your message composer has opened (mailto). Replace with a proper backend for production.');
+    });
+
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Accessibility: escape closes modal
+    document.addEventListener('keydown', e=>{
+      if(e.key === 'Escape'){
+        if(modal.style.display==='grid') modal.style.display='none';
+      }
+    });
+
+    // Small progressive enhancement: prefers-reduced-motion
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      document.querySelectorAll('*').forEach(el=> el.style.transition='none');
+    }
+  </script>
+</body>
+</html>
